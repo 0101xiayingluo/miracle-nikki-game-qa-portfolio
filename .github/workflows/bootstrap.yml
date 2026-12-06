@@ -20,7 +20,7 @@ jobs:
         run: |
           unzip -o portfolio-bootstrap.zip
           rm -f portfolio-bootstrap.zip
-          rm -f .github/workflows/bootstrap.yml
+          rm -f .github/workflows/qa-automation.yml
 
       - name: Commit final repository
         run: |
