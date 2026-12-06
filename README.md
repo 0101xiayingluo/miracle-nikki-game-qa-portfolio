@@ -11,6 +11,17 @@
 > [!IMPORTANT]
 > 本仓库为非官方个人学习项目，与《奇迹暖暖》开发商、发行商及运营团队无关。仓库不包含官方源码、私有接口、账号凭据或商业机密。示例缺陷、模拟执行数据和合成性能数据不代表官方已确认问题或线上质量结论。
 
+## 项目总览
+
+```mermaid
+flowchart LR
+    A["客户端专项测试<br/>【真实动手】"] --> B["用例设计与缺陷闭环<br/>真实实践 + 扩展设计"]
+    B --> C["自动化 Demo + Mock 压测 + 性能采集<br/>【模拟演练 / 工具链实跑】"]
+    C --> D["GitHub Actions CI 门禁<br/>【脚本真实运行】"]
+```
+
+> **阅读标签说明**：`【真实动手】` 表示实际客户端测试实践；`【模拟演练】` 表示使用自建 Mock、示例缺陷、推演清单或合成数据；`【脚本真实运行】` 表示代码和质量门禁确实执行过，但测试对象不是《奇迹暖暖》官方服务端或官方性能数据。
+
 ## 项目基础信息
 
 | 项目项 | 说明 |
@@ -168,46 +179,63 @@ stateDiagram-v2
 
 完整设备矩阵和运行手册见 [`docs/environment-and-runbook.md`](docs/environment-and-runbook.md)。
 
-## 自动化 Demo
+## 自动化 Demo（按数据性质标注）
 
-### 1. Unity 规则层自动化
+### 1. Unity 规则层自动化【模拟演练｜自建代码】
 
 [`automation/unity-economy-demo`](automation/unity-economy-demo) 使用 Unity Test Framework + NUnit，覆盖体力扣减、余额不足、关卡结算幂等、奖励去重、活动时间边界、订单去重及快速连点防抖。
 
+当前优先保证资产、幂等和时间边界等业务规则校验，UI 自动化作为后续扩展方向。
+
 ```bash
-Unity -batchmode -projectPath automation/unity-economy-demo \
-  -runTests -testPlatform EditMode -testResults editmode.xml -quit
-Unity -batchmode -projectPath automation/unity-economy-demo \
-  -runTests -testPlatform PlayMode -testResults playmode.xml -quit
+Unity -batchmode \
+  -projectPath automation/unity-economy-demo \
+  -runTests \
+  -testPlatform EditMode \
+  -testResults editmode.xml \
+  -quit
+
+Unity -batchmode \
+  -projectPath automation/unity-economy-demo \
+  -runTests \
+  -testPlatform PlayMode \
+  -testResults playmode.xml \
+  -quit
 ```
 
-### 2. 本地接口压测与契约校验
+### 2. 本地 Mock 接口压测与契约校验【模拟演练｜脚本真实运行】
 
 [`automation/api-load-test`](automation/api-load-test) 提供自建 Mock 游戏服务、Locust 5:3:2 权重负载，以及一个不依赖第三方库的并发冒烟执行器。所有请求只访问 localhost。
 
 ```bash
 python automation/api-load-test/run_smoke_load.py \
-  --concurrency 20 --iterations 40 \
+  --concurrency 20 \
+  --iterations 40 \
   --output-report automation/api-load-test/sample-results/api-load-report.md \
   --output-json automation/api-load-test/sample-results/api-load-summary.json \
   --fail-on-error
 ```
 
-### 3. Android 性能采集与门禁
+### 3. Android 性能采集【真实工具链】与门禁【合成数据演练】
 
 [`automation/android-performance`](automation/android-performance) 通过 `adb dumpsys` 采集 PSS、CPU、gfx/jank 与温度，输出 CSV；分析器计算 Average、Maximum、P95、首末变化和阈值结论。
 
 ```bash
 python automation/android-performance/adb_perf_collector.py \
-  --package com.example.game --duration 300 --interval 5 \
-  --reset-gfx --output perf_output/perf_samples.csv
+  --package com.example.game \
+  --duration 300 \
+  --interval 5 \
+  --reset-gfx \
+  --output perf_output/perf_samples.csv
+
 python automation/android-performance/analyze_perf.py \
-  perf_output/perf_samples.csv --fail-on-threshold
+  perf_output/perf_samples.csv \
+  --fail-on-threshold
 ```
 
 ## 执行与结果摘要
 
-### 用例设计分布
+### 用例设计分布【作品集扩展设计】
 
 | 优先级 | 数量 | 占比 |
 |---|---:|---:|
@@ -216,7 +244,7 @@ python automation/android-performance/analyze_perf.py \
 | P2 | 20 | 16.7% |
 | P3 | 1 | 0.8% |
 
-### 模拟回归执行
+### 回归执行统计【模拟演练】
 
 该统计用于展示测试报告结构，不代表官方版本执行结果。
 
@@ -224,9 +252,9 @@ python automation/android-performance/analyze_perf.py \
 |---:|---:|---:|---:|---:|---:|---:|
 | 120 | 83 | 73 | 7 | 3 | 37 | 91.3% |
 
-P0 演练中仍有 1 个失败和 1 个阻塞，因此发布结论为 `NO-GO`。数据源：[`execution-summary.csv`](test-assets/execution-summary.csv)。
+P0 演练中仍有 1 个失败和 1 个阻塞，因此发布结论为 `NO-GO`。本次演练的目的是验证发布准入流程能否正确识别并拦截风险，不是证明《奇迹暖暖》官方版本存在对应线上缺陷。数据源：[`execution-summary.csv`](test-assets/execution-summary.csv)。
 
-### 示例缺陷与根因
+### 示例缺陷与根因【模拟演练】
 
 | 模块 | 数量 | 典型根因方向 |
 |---|---:|---|
@@ -235,7 +263,7 @@ P0 演练中仍有 1 个失败和 1 个阻塞，因此发布结论为 `NO-GO`。
 | 活动时间 | 1 | serverTime 校准和边界刷新 |
 | 资源更新 | 1 | 文件事务、低存储失败回滚 |
 
-### 本地 Mock API 实际运行结果
+### 本地 Mock API 结果【模拟演练｜脚本真实运行】
 
 2026-12-06 本地运行一次并发冒烟，结果只代表仓库内存 Mock 服务：
 
@@ -245,7 +273,7 @@ P0 演练中仍有 1 个失败和 1 个阻塞，因此发布结论为 `NO-GO`。
 
 P99 长尾主要集中在并发首波登录和本地服务连接排队，说明平均值和 P95 不足以代表全部体验。完整报告：[`api-load-report.md`](automation/api-load-test/sample-results/api-load-report.md)。
 
-### Android 性能合成样例
+### Android 性能结果【模拟演练｜合成数据】
 
 | 指标 | Average | Maximum | P95 | 首末变化 | 门禁 |
 |---|---:|---:|---:|---:|---|
@@ -256,9 +284,11 @@ P99 长尾主要集中在并发首波登录和本地服务连接排队，说明�
 
 CSV 为合成数据，分析器和报告生成链路为真实执行。短样本中内存与温度上涨，需要 30–120 分钟场景循环和 GC/降频数据确认，不能直接判断真实客户端存在泄漏或发热问题。完整报告：[`performance-report.md`](automation/android-performance/sample-results/performance-report.md)。
 
-### 灰度回归演练
+### 灰度回归清单【模拟演练】
 
 24 项回归清单的演练结果为 18 通过、2 失败、2 阻塞、2 未执行。活动领奖幂等、低存储更新回滚、支付沙箱、iOS 资源、2 小时稳定性和上线监控尚未闭环，因此结论为 `NO-GO`。
+
+> 该 `NO-GO` 用于证明发布准入流程能够在失败、阻塞和证据不足时停止放行，不代表《奇迹暖暖》官方版本存在这些线上问题。
 
 清单：[`regression-checklist.csv`](test-assets/regression-checklist.csv)。详细分析：[`docs/execution-and-results.md`](docs/execution-and-results.md)。
 
@@ -270,13 +300,17 @@ CSV 为合成数据，分析器和报告生成链路为真实执行。短样本�
 - 回归结论必须追溯到版本、环境、测试数据、证据、关联用例和缺陷。
 - 平均性能指标通过不等于质量通过，还需检查 P95/P99、最大值、趋势和设备档位。
 
-## 本地验证
+## 本地验证【脚本真实运行】
 
 ```bash
 python -m compileall -q automation
 python -m unittest discover automation/api-load-test/tests -v
+
 python automation/api-load-test/run_smoke_load.py \
-  --concurrency 20 --iterations 40 --fail-on-error
+  --concurrency 20 \
+  --iterations 40 \
+  --fail-on-error
+
 python automation/android-performance/analyze_perf.py \
   automation/android-performance/sample-data/synthetic_perf_samples.csv \
   --fail-on-threshold
@@ -299,7 +333,7 @@ GitHub Actions 会执行 Python 编译、Mock API 单元/契约测试、本地�
 
 ### 当前局限
 
-- Unity Demo 自动化覆盖主要集中在规则层，没有覆盖真实客户端完整 UI；
+- Unity Demo 自动化覆盖主要集中在规则层，没有覆盖真实客户端完整 UI；当前优先保证业务规则校验，UI 自动化作为后续扩展方向；
 - 未接入真实服务端、数据库、缓存、支付渠道和线上监控；
 - 原始实践机型记录不完整，目标设备矩阵不能当作全量实测；
 - 性能 CSV 为合成样例，缺少真实 30–120 分钟长稳数据；

@@ -1,4 +1,4 @@
-# 本地 Mock API 与 Locust 压测 Demo
+# 本地 Mock API 与 Locust 压测 Demo【模拟演练｜脚本真实运行】
 
 该 Demo 使用自建、依赖最小的本地游戏服务，绝不连接真实游戏接口。服务端实现登录、钱包、关卡结算和奖励领取，并使用锁与唯一业务键模拟并发下的资产一致性。
 
@@ -39,6 +39,6 @@ python run_smoke_load.py \
   --fail-on-error
 ```
 
-已提交的 [`sample-results/api-load-report.md`](sample-results/api-load-report.md) 是一次本地实际运行结果，仅用于证明执行链路可复现。
+已提交的 [`sample-results/api-load-report.md`](sample-results/api-load-report.md) 是一次本地脚本实际运行结果，仅用于证明执行链路可复现，不代表官方接口容量或线上性能。
 
 Locust 任务按 5:3:2 权重执行钱包查询、结算、领奖。每个结算和领奖任务会主动重放请求，验证网络重试不会重复扣减或发放。服务启动时使用大额合成余额，避免短时压测被测试数据耗尽干扰；这不是正式容量模型。

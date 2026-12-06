@@ -42,11 +42,14 @@
 ```bash
 python -m compileall -q automation
 python -m unittest discover automation/api-load-test/tests -v
+
 python automation/api-load-test/run_smoke_load.py \
-  --concurrency 20 --iterations 40 \
+  --concurrency 20 \
+  --iterations 40 \
   --output-report automation/api-load-test/sample-results/api-load-report.md \
   --output-json automation/api-load-test/sample-results/api-load-summary.json \
   --fail-on-error
+
 python automation/android-performance/analyze_perf.py \
   automation/android-performance/sample-data/synthetic_perf_samples.csv \
   --output-report automation/android-performance/sample-results/performance-report.md \
@@ -54,7 +57,7 @@ python automation/android-performance/analyze_perf.py \
   --fail-on-threshold
 ```
 
-## 启动 Mock 服务与 Locust
+## 启动 Mock 服务与 Locust【模拟演练】
 
 终端 A：
 
@@ -73,20 +76,31 @@ locust -f locustfile.py --host http://127.0.0.1:8000
 
 打开 Locust Web 页面后设置并发用户数和增长速率。只允许使用仓库内本地 Mock 地址，不得把脚本指向真实游戏服务。
 
-## 运行 Unity/NUnit 自动化
+## 运行 Unity/NUnit 自动化【模拟演练｜自建规则层】
 
 图形界面方式：使用 Unity 2022.3.62f1 打开 `automation/unity-economy-demo`，进入 `Window > General > Test Runner`，分别运行 EditMode 和 PlayMode。
+
+现阶段优先保证业务规则校验，UI 自动化作为后续扩展方向。
 
 命令行方式：
 
 ```bash
-Unity -batchmode -projectPath automation/unity-economy-demo \
-  -runTests -testPlatform EditMode -testResults editmode.xml -quit
-Unity -batchmode -projectPath automation/unity-economy-demo \
-  -runTests -testPlatform PlayMode -testResults playmode.xml -quit
+Unity -batchmode \
+  -projectPath automation/unity-economy-demo \
+  -runTests \
+  -testPlatform EditMode \
+  -testResults editmode.xml \
+  -quit
+
+Unity -batchmode \
+  -projectPath automation/unity-economy-demo \
+  -runTests \
+  -testPlatform PlayMode \
+  -testResults playmode.xml \
+  -quit
 ```
 
-## 采集 Android 性能数据
+## 采集 Android 性能数据【真实工具链】
 
 连接设备并开启 USB 调试：
 
@@ -99,7 +113,7 @@ python automation/android-performance/adb_perf_collector.py \
   --output perf_output/perf_samples.csv
 ```
 
-分析并设置门禁：
+分析并设置门禁【合成样例可用于演练】：
 
 ```bash
 python automation/android-performance/analyze_perf.py \

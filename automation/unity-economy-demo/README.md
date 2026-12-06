@@ -1,6 +1,8 @@
-# Unity 自动化 Demo：资产与幂等规则
+# Unity 自动化 Demo【模拟演练｜自建规则层】：资产与幂等规则
 
 这是一个最小 Unity Test Framework 项目，用纯 C# 领域服务演示游戏经济系统的可测试设计。代码为作品集自建示例，不来源于《奇迹暖暖》官方源码。
+
+现阶段优先保证业务规则校验，UI 自动化作为后续扩展方向。
 
 ## 覆盖风险
 
@@ -20,8 +22,19 @@
 也可以在已安装 Unity Editor 且具备有效许可证的环境执行：
 
 ```bash
-Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testResults editmode.xml -quit
-Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults playmode.xml -quit
+Unity -batchmode \
+  -projectPath . \
+  -runTests \
+  -testPlatform EditMode \
+  -testResults editmode.xml \
+  -quit
+
+Unity -batchmode \
+  -projectPath . \
+  -runTests \
+  -testPlatform PlayMode \
+  -testResults playmode.xml \
+  -quit
 ```
 
 仓库 CI 不自动运行 Unity，是为了避免把许可证、安装路径和平台差异伪装成业务测试失败；Python 层自动化会在 GitHub Actions 中持续校验。

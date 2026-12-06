@@ -1,4 +1,4 @@
-# Android 性能采集与门禁 Demo
+# Android 性能采集【真实工具链】与门禁 Demo【合成数据演练】
 
 该 Demo 使用 Python 标准库调用 `adb dumpsys`，采集 PSS、进程 CPU、累计帧/卡顿帧和电池温度，并生成 Average / Maximum / P95 统计与阈值结论。
 
