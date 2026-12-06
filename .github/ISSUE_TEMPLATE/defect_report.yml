@@ -1,0 +1,80 @@
+name: 缺陷报告
+description: 使用可复现、可追溯的结构提交游戏质量问题
+title: "[BUG] "
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请勿提交真实账号、Token、支付凭据或商业机密。作品集示例请在标题或描述中明确标注。
+  - type: input
+    id: build
+    attributes:
+      label: 版本/构建
+      placeholder: 例如 2026.05-demo
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 平台、设备、系统与网络
+      placeholder: Android / Pixel 7 / Android 15 / Wi-Fi 500ms + 5% 丢包
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 风险等级
+      options: [P0, P1, P2, P3]
+    validations:
+      required: true
+  - type: textarea
+    id: precondition
+    attributes:
+      label: 前置条件与测试数据
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 最小复现步骤
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: input
+    id: rate
+    attributes:
+      label: 复现率
+      placeholder: 例如 5/5
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: 用户、资产与发布影响
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Charles / ADB / 截图 / 录屏 / 资产快照
+  - type: textarea
+    id: regression
+    attributes:
+      label: 建议回归范围
+      placeholder: 缺陷点、同模块、上下游链路、同类风险
