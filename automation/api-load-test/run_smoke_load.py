@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from http.client import HTTPException
 import json
 import math
 import random
@@ -54,6 +55,7 @@ def request_json(
     payload: dict[str, Any] | None = None,
     headers: dict[str, str] | None = None,
     timeout: float = 5.0,
+    retries: int = 2,
 ) -> tuple[int, dict[str, Any], float, str]:
     request_headers = {"Accept": "application/json", **(headers or {})}
     body = None
@@ -62,19 +64,23 @@ def request_json(
         request_headers["Content-Type"] = "application/json"
     request = Request(f"{base_url}{path}", data=body, headers=request_headers, method=method)
     started = time.perf_counter()
-    try:
-        with urlopen(request, timeout=timeout) as response:
-            raw = response.read().decode("utf-8")
-            return response.status, json.loads(raw), (time.perf_counter() - started) * 1000, ""
-    except HTTPError as exc:
-        raw = exc.read().decode("utf-8", errors="replace")
+    for attempt in range(retries + 1):
         try:
-            data = json.loads(raw)
-        except json.JSONDecodeError:
-            data = {"raw": raw}
-        return exc.code, data, (time.perf_counter() - started) * 1000, f"HTTP {exc.code}"
-    except (URLError, TimeoutError, json.JSONDecodeError) as exc:
-        return 0, {}, (time.perf_counter() - started) * 1000, str(exc)
+            with urlopen(request, timeout=timeout) as response:
+                raw = response.read().decode("utf-8")
+                return response.status, json.loads(raw), (time.perf_counter() - started) * 1000, ""
+        except HTTPError as exc:
+            raw = exc.read().decode("utf-8", errors="replace")
+            try:
+                data = json.loads(raw)
+            except json.JSONDecodeError:
+                data = {"raw": raw}
+            return exc.code, data, (time.perf_counter() - started) * 1000, f"HTTP {exc.code}"
+        except (URLError, OSError, HTTPException, json.JSONDecodeError) as exc:
+            if attempt == retries:
+                return 0, {}, (time.perf_counter() - started) * 1000, str(exc)
+            time.sleep(0.05 * (attempt + 1))
+    raise AssertionError("unreachable")
 
 
 def execute_worker(worker_id: int, iterations: int, seed: int, base_url: str) -> list[RequestResult]:

@@ -105,6 +105,13 @@ class GameService:
             return result
 
 
+class LoadTestHTTPServer(ThreadingHTTPServer):
+    """Threaded local server tuned for short concurrent CI smoke runs."""
+
+    request_queue_size = 128
+    daemon_threads = True
+
+
 def _bearer(headers: Any) -> str:
     value = headers.get("Authorization", "")
     return value[7:] if value.startswith("Bearer ") else ""
@@ -168,7 +175,7 @@ def create_server(host: str = "127.0.0.1", port: int = 8000, service: GameServic
     # Keep enough synthetic balance for a short local load test while direct
     # unit tests retain the smaller defaults and can exercise insufficient funds.
     service = service or GameService(initial_stamina=1_000_000, initial_coins=1_000_000)
-    return ThreadingHTTPServer((host, port), make_handler(service))
+    return LoadTestHTTPServer((host, port), make_handler(service))
 
 
 def main() -> None:
