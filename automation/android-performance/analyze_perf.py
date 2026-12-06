@@ -58,6 +58,9 @@ def summarize(values: dict[str, list[float]]) -> dict[str, dict[str, float | int
         if rows:
             result[name] = {
                 "count": len(rows),
+                "first": round(rows[0], 2),
+                "last": round(rows[-1], 2),
+                "delta": round(rows[-1] - rows[0], 2),
                 "average": round(statistics.fmean(rows), 2),
                 "maximum": round(max(rows), 2),
                 "p95": round(percentile(rows, 95), 2),
@@ -101,14 +104,14 @@ def markdown_report(source: Path, sample_count: int, error_count: int, summary, 
         "",
         "## 指标统计",
         "",
-        "| 指标 | 有效样本 | Average | Maximum | P95 |",
-        "|---|---:|---:|---:|---:|",
+        "| 指标 | 有效样本 | Average | Maximum | P95 | 首末变化 |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
     for metric, label in METRICS.items():
         data = summary[metric]
         lines.append(
             f"| {label} | {data.get('count', 0)} | {data.get('average', '-')} | "
-            f"{data.get('maximum', '-')} | {data.get('p95', '-')} |"
+            f"{data.get('maximum', '-')} | {data.get('p95', '-')} | {data.get('delta', '-')} |"
         )
     lines.extend(["", "## 阈值判定", "", "| 指标 | 统计口径 | 观测值 | 阈值 | 结果 |", "|---|---|---:|---:|---|"])
     for row in verdicts:
@@ -116,6 +119,17 @@ def markdown_report(source: Path, sample_count: int, error_count: int, summary, 
             f"| {METRICS[row['metric']]} | {row['statistic']} | {row['observed']} | "
             f"≤ {row['limit']} | {row['status']} |"
         )
+    pss = summary["pss_mb"]
+    temperature = summary["temperature_c"]
+    lines.extend(
+        [
+            "",
+            "## 趋势观察",
+            "",
+            f"- PSS 从 {pss.get('first', '-')} MB 变化至 {pss.get('last', '-')} MB，样本窗口内增量 {pss.get('delta', '-')} MB。持续上涨需要扩大到 30–120 分钟并结合 GC/场景循环确认，不能仅凭短样本判定内存泄漏。",
+            f"- 温度从 {temperature.get('first', '-')} °C 变化至 {temperature.get('last', '-')} °C，样本窗口内增量 {temperature.get('delta', '-')} °C。真实测试需同时记录环境温度、电量、充电状态和是否触发降频。",
+        ]
+    )
     lines.extend(
         [
             "",

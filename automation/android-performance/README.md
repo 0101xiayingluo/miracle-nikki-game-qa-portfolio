@@ -31,3 +31,5 @@ python analyze_perf.py results/perf_samples.csv \
 ```
 
 `sample-data/synthetic_perf_samples.csv` 是明确标注的合成数据，只用于展示分析器和 CI 门禁，不代表官方客户端实测指标。真实项目应按低/中/高端机、冷启动/主城/关卡/衣柜等场景建立独立基线。
+
+仓库同时保留由该合成数据生成的 [`sample-results/performance-report.md`](sample-results/performance-report.md) 与 JSON 摘要，便于面试官直接检查 P95、阈值和趋势结论。报告中的内存上涨和升温只代表合成样例，不能据此判断真实客户端存在泄漏或发热问题。

@@ -12,4 +12,6 @@ obj/
 Build/
 Builds/
 perf_output/
+qa_output/
+gcm-diagnose.log
 

@@ -39,3 +39,10 @@
 建议按“低/中/高端机 × 冷启动/主界面/关卡/衣柜/活动页 × 首次/缓存后”建立版本基线，比较绝对阈值和相对退化率。若发现回归，再使用 Perfetto、Android Studio Profiler、Unity Profiler 或系统 trace 深入定位主线程、GC、I/O、资源加载和渲染瓶颈。
 
 仓库合成样例的阈值只用于演示 CI，不应直接套用到商业项目。
+
+## 已提交样例结果
+
+- Android 性能分析报告：[`../automation/android-performance/sample-results/performance-report.md`](../automation/android-performance/sample-results/performance-report.md)
+- JSON 指标摘要：[`../automation/android-performance/sample-results/performance-summary.json`](../automation/android-performance/sample-results/performance-summary.json)
+
+合成样例中 PSS 从 428.4 MB 上升到 493.8 MB，温度从 35.2 °C 上升到 40.4 °C。该趋势只能说明分析器能识别持续变化，不能据此判断真实客户端存在泄漏或发热问题；正式结论需要更长时间、真实设备和 GC/降频证据。

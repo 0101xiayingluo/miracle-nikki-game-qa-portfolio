@@ -1,0 +1,74 @@
+{
+  "source": "automation\\android-performance\\sample-data\\synthetic_perf_samples.csv",
+  "samples": 12,
+  "samples_with_errors": 0,
+  "metrics": {
+    "pss_mb": {
+      "count": 12,
+      "first": 428.4,
+      "last": 493.8,
+      "delta": 65.4,
+      "average": 464.59,
+      "maximum": 493.8,
+      "p95": 491.88
+    },
+    "cpu_percent": {
+      "count": 12,
+      "first": 18.2,
+      "last": 35.1,
+      "delta": 16.9,
+      "average": 37.39,
+      "maximum": 51.7,
+      "p95": 49.77
+    },
+    "jank_percent": {
+      "count": 12,
+      "first": 2.08,
+      "last": 4.37,
+      "delta": 2.29,
+      "average": 3.41,
+      "maximum": 4.37,
+      "p95": 4.31
+    },
+    "temperature_c": {
+      "count": 12,
+      "first": 35.2,
+      "last": 40.4,
+      "delta": 5.2,
+      "average": 37.98,
+      "maximum": 40.4,
+      "p95": 40.23
+    }
+  },
+  "checks": [
+    {
+      "metric": "pss_mb",
+      "statistic": "p95",
+      "observed": 491.88,
+      "limit": 800.0,
+      "status": "PASS"
+    },
+    {
+      "metric": "cpu_percent",
+      "statistic": "p95",
+      "observed": 49.77,
+      "limit": 65.0,
+      "status": "PASS"
+    },
+    {
+      "metric": "jank_percent",
+      "statistic": "maximum",
+      "observed": 4.37,
+      "limit": 8.0,
+      "status": "PASS"
+    },
+    {
+      "metric": "temperature_c",
+      "statistic": "maximum",
+      "observed": 40.4,
+      "limit": 45.0,
+      "status": "PASS"
+    }
+  ],
+  "overall": "PASS"
+}

@@ -1,0 +1,82 @@
+{
+  "generated_at": "2026-12-06T19:42:26+08:00",
+  "scope": "Local in-memory mock API only; no real game service was contacted.",
+  "total": {
+    "requests": 1233,
+    "failures": 0,
+    "failure_rate": 0.0,
+    "average_ms": 15.46,
+    "p50_ms": 2.59,
+    "p95_ms": 3.86,
+    "p99_ms": 631.24,
+    "maximum_ms": 1020.16,
+    "duration_s": 2.464,
+    "throughput_rps": 500.32,
+    "concurrency": 20,
+    "iterations_per_worker": 40,
+    "overall": "PASS"
+  },
+  "endpoints": {
+    "GET /wallet": {
+      "requests": 387,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "average_ms": 11.86,
+      "p50_ms": 2.59,
+      "p95_ms": 3.72,
+      "p99_ms": 508.0,
+      "maximum_ms": 510.74
+    },
+    "POST /levels/settle": {
+      "requests": 266,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "average_ms": 12.09,
+      "p50_ms": 2.58,
+      "p95_ms": 3.44,
+      "p99_ms": 505.15,
+      "maximum_ms": 1020.16
+    },
+    "POST /levels/settle duplicate": {
+      "requests": 266,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "average_ms": 2.62,
+      "p50_ms": 2.57,
+      "p95_ms": 3.45,
+      "p99_ms": 14.14,
+      "maximum_ms": 15.97
+    },
+    "POST /login": {
+      "requests": 20,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "average_ms": 487.11,
+      "p50_ms": 688.26,
+      "p95_ms": 693.08,
+      "p99_ms": 693.4,
+      "maximum_ms": 693.48
+    },
+    "POST /rewards/claim": {
+      "requests": 147,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "average_ms": 2.46,
+      "p50_ms": 2.59,
+      "p95_ms": 3.41,
+      "p99_ms": 3.94,
+      "maximum_ms": 14.86
+    },
+    "POST /rewards/claim duplicate": {
+      "requests": 147,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "average_ms": 3.13,
+      "p50_ms": 2.63,
+      "p95_ms": 3.71,
+      "p99_ms": 23.95,
+      "maximum_ms": 25.3
+    }
+  },
+  "failure_samples": []
+}

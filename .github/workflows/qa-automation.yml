@@ -1,0 +1,53 @@
+name: QA Automation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python sources
+        run: python -m compileall -q automation
+
+      - name: Run mock API unit and contract tests
+        run: python -m unittest discover automation/api-load-test/tests -v
+
+      - name: Run local concurrent API smoke load
+        run: |
+          python automation/api-load-test/run_smoke_load.py \
+            --concurrency 20 \
+            --iterations 40 \
+            --output-report qa_output/api-load-report.md \
+            --output-json qa_output/api-load-summary.json \
+            --fail-on-error
+
+      - name: Validate synthetic performance quality gate
+        run: |
+          python automation/android-performance/analyze_perf.py \
+            automation/android-performance/sample-data/synthetic_perf_samples.csv \
+            --output-report qa_output/performance-report.md \
+            --output-json qa_output/performance-summary.json \
+            --fail-on-threshold
+
+      - name: Upload QA reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-automation-reports
+          path: qa_output/
